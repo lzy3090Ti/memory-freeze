@@ -1292,6 +1292,7 @@ h2 {
   width: 100%;
   min-height: 50px;
   margin-top: 10px;
+  justify-content: flex-start;
   border-color: rgba(22, 24, 27, 0.16);
   background: #ffffff;
   color: #16181b;
@@ -1300,6 +1301,20 @@ h2 {
 
 .button-release:hover {
   background: #eaf0f8;
+}
+
+.button-release .icon {
+  width: 18px;
+  height: 18px;
+  color: #1465ec;
+}
+
+.button-release small {
+  margin-left: auto;
+  color: #657181;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 650;
 }
 
 .nas-password {
