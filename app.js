@@ -121,3 +121,58 @@ tabs.forEach(tab => {
 
 const year = document.querySelector('#year');
 if (year) year.textContent = String(new Date().getFullYear());
+
+const nasPassword = '2027';
+const nasToast = document.querySelector('#nas-toast');
+let toastTimer = 0;
+
+function showNasToast(message) {
+  if (!nasToast) return;
+  clearTimeout(toastTimer);
+  nasToast.textContent = message;
+  nasToast.classList.add('is-visible');
+  toastTimer = window.setTimeout(() => {
+    nasToast.classList.remove('is-visible');
+  }, 3600);
+}
+
+async function copyNasPassword() {
+  try {
+    await navigator.clipboard.writeText(nasPassword);
+    return true;
+  } catch {
+    const field = document.createElement('textarea');
+    field.value = nasPassword;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    field.remove();
+    return copied;
+  }
+}
+
+document.querySelectorAll('.nas-download').forEach(link => {
+  link.addEventListener('click', async () => {
+    const copied = await copyNasPassword();
+    showNasToast(copied ? '密码 2027 已复制，正在打开 NAS 最新版' : 'NAS 分享密码：2027');
+  });
+});
+
+document.querySelectorAll('[data-copy-password]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const copied = await copyNasPassword();
+    button.textContent = copied ? '已复制' : '密码 2027';
+    showNasToast(copied ? 'NAS 分享密码已复制' : 'NAS 分享密码：2027');
+    window.setTimeout(() => {
+      button.textContent = '复制密码';
+    }, 1800);
+  });
+});

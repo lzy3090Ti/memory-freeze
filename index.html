@@ -81,7 +81,7 @@
           <svg class="icon theme-icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
           <svg class="icon theme-icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
         </button>
-        <a class="nav-download" href="https://github.com/lzy3090Ti/memory-freeze/releases/download/v1.1.0-b23/memory-freeze-1.1.0-b23-android-arm64.apk">
+        <a class="nav-download nas-download" href="https://share.fnnas.net/s/06875fbf7aad41d880" target="_blank" rel="noopener">
           <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
           <span>下载 APK</span>
         </a>
@@ -93,11 +93,11 @@
     <section class="hero" id="top">
       <div class="hero-inner">
         <div class="hero-copy">
-          <p class="edition-line"><span>Android 原生</span><span>3D 高斯</span><span>v1.1.0</span></p>
+          <p class="edition-line"><span>Android 原生</span><span>3D 高斯</span><span>NAS 最新版</span></p>
           <h1>一张照片，<br><span class="title-accent"><span>走进</span><span>立体的回忆。</span></span></h1>
           <p class="hero-lead">回忆定格把普通照片重建为可以换角度观看的 3D 高斯场景。你可以自由环绕、进入沉浸回忆，或把它放回眼前的真实空间。</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="https://github.com/lzy3090Ti/memory-freeze/releases/download/v1.1.0-b23/memory-freeze-1.1.0-b23-android-arm64.apk">
+            <a class="button button-primary nas-download" href="https://share.fnnas.net/s/06875fbf7aad41d880" target="_blank" rel="noopener">
               <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
               下载 Android APK
             </a>
@@ -108,7 +108,7 @@
           </div>
           <div class="hero-note">
             <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
-            <p>APK 约 48 MB。首次在本机生成时，应用会从 Apple 下载并校验约 2.81 GB 的 SHARP 模型权重。</p>
+            <p>安装包实时读取自 NAS。首次在本机生成时，应用会从 Apple 下载并校验约 2.81 GB 的 SHARP 模型权重。</p>
           </div>
         </div>
 
@@ -275,6 +275,7 @@
           <h2>把下一张照片，<br>变成可以重访的空间。</h2>
           <p>Android 8.0 及以上、64 位 ARM 设备。阅读下方说明后即可下载安装。</p>
           <ul class="download-notes">
+            <li>点击下载会打开 NAS 分享页并自动复制密码，NAS 中最新上传的 APK 始终是下载源。</li>
             <li>首次手机生成需要约 2.81 GB 模型下载和数 GB 可用内存。</li>
             <li>模型权重不在 APK 内，由应用从 Apple 官方地址下载并校验。</li>
             <li>当前为研究原型，仅用于个人体验与学术研究，请遵守模型许可。</li>
@@ -286,18 +287,25 @@
           <div class="tool-heading">
             <div>
               <span class="tool-kicker">Android 抢先版</span>
-              <h3>版本 1.1.0 · b23</h3>
+              <h3>NAS 最新上传版</h3>
             </div>
-            <span class="tool-badge">arm64-v8a</span>
+            <span class="tool-badge">实时读取</span>
           </div>
 
-          <a class="button button-download" href="https://github.com/lzy3090Ti/memory-freeze/releases/download/v1.1.0-b23/memory-freeze-1.1.0-b23-android-arm64.apk">
+          <a class="button button-download nas-download" href="https://share.fnnas.net/s/06875fbf7aad41d880" target="_blank" rel="noopener">
             <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
             <span>下载 Android APK</span>
-            <small>约 48 MB</small>
+            <small>NAS 最新版</small>
           </a>
+          <div class="nas-password">
+            <div>
+              <span>NAS 分享密码</span>
+              <strong>2027</strong>
+            </div>
+            <button type="button" class="copy-password" data-copy-password="2027">复制密码</button>
+          </div>
           <a class="button button-release" href="https://github.com/lzy3090Ti/memory-freeze/releases/tag/v1.1.0-b23">
-            查看 GitHub 发行页
+            查看历史发行备份
           </a>
 
           <dl class="tool-specs">
@@ -306,10 +314,7 @@
             <div><dt>图形</dt><dd>OpenGL ES 3.0</dd></div>
           </dl>
 
-          <details class="checksum">
-            <summary>SHA-256 校验值</summary>
-            <code>38912c0065da4c9d1d68e6682966508c2f90ef353fba66e8fa1ed578755d21bf</code>
-          </details>
+          <p class="tool-note">点击下载会打开 NAS 并按最新上传文件实时读取；密码会自动复制，上传新版后无需重新部署页面。</p>
         </div>
       </div>
     </section>
@@ -329,5 +334,6 @@
     </nav>
     <small>© <span id="year">2026</span> 回忆定格 · 电脑端后端完全开源，Android 客户端与前端源码不公开；本仓库仅用于项目展示与 APK 发行。</small>
   </footer>
+  <div class="toast" id="nas-toast" role="status" aria-live="polite"></div>
 </body>
 </html>
