@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="回忆定格把一张普通照片重建为可环绕的 3D 高斯场景。默认在本机生成，支持沉浸回忆、单目空间与 AR 放置。">
+  <meta name="theme-color" content="#f8f8fa">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="回忆定格 · 一张照片，走进立体的回忆">
+  <meta property="og:description" content="Android 原生 3D 高斯场景生成与观看。默认本机处理，断网也能打开回忆库。">
+  <meta property="og:image" content="https://lzy3090ti.github.io/memory-freeze/assets/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>回忆定格 · 一张照片，走进立体的回忆</title>
+  <link rel="icon" type="image/png" href="assets/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-layers" viewBox="0 0 24 24">
+      <path d="M12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8Z"/>
+      <path d="M2 12a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8"/>
+      <path d="M2 17a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="m8 5 11 7-11 7Z"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24">
+      <rect x="6" y="2.5" width="12" height="19" rx="2.5"/>
+      <path d="M10 5h4m-3 13h2"/>
+    </symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1"/>
+      <rect x="14" y="3" width="7" height="7" rx="1"/>
+      <rect x="3" y="14" width="7" height="7" rx="1"/>
+      <rect x="14" y="14" width="7" height="7" rx="1"/>
+    </symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24">
+      <path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-3"/>
+      <path d="M8 12h8"/>
+    </symbol>
+    <symbol id="i-box" viewBox="0 0 24 24">
+      <path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+      <path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14m-5-5 5 5-5 5"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.2 4.2L19 7"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header" id="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="#top" aria-label="回忆定格首页">
+        <img src="assets/app-icon.png" width="36" height="36" alt="">
+        <span>回忆定格</span>
+      </a>
+      <nav class="site-nav" aria-label="页面导航">
+        <a href="#film">演示</a>
+        <a href="#privacy">本机生成</a>
+        <a href="#modes">观看方式</a>
+        <a href="#download">下载</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="切换到深色模式" title="切换外观">
+          <svg class="icon theme-icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="icon theme-icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <a class="nav-download" href="https://github.com/lzy3090Ti/memory-freeze/releases/download/v1.1.0-b23/memory-freeze-1.1.0-b23-android-arm64.apk">
+          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+          <span>下载 APK</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="edition-line"><span>Android 原生</span><span>3D 高斯</span><span>v1.1.0</span></p>
+          <h1>一张照片，<br><span class="title-accent"><span>走进</span><span>立体的回忆。</span></span></h1>
+          <p class="hero-lead">回忆定格把普通照片重建为可以换角度观看的 3D 高斯场景。你可以自由环绕、进入沉浸回忆，或把它放回眼前的真实空间。</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://github.com/lzy3090Ti/memory-freeze/releases/download/v1.1.0-b23/memory-freeze-1.1.0-b23-android-arm64.apk">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              下载 Android APK
+            </a>
+            <a class="button button-quiet" href="#film">
+              <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+              看 15 秒演示
+            </a>
+          </div>
+          <div class="hero-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+            <p>APK 约 48 MB。首次在本机生成时，应用会从 Apple 下载并校验约 2.81 GB 的 SHARP 模型权重。</p>
+          </div>
+        </div>
+
+        <div class="hero-stage" aria-label="回忆定格真实应用界面与生成的山景场景">
+          <div class="stage-plane stage-plane-one" aria-hidden="true"></div>
+          <div class="stage-plane stage-plane-two" aria-hidden="true"></div>
+          <div class="phone-shell stage-phone">
+            <img src="assets/home-light.png" alt="回忆定格浅色首页，提供 3D 预览、全景空间与 AR 空间入口" width="1080" height="2400">
+          </div>
+          <figure class="scene-float">
+            <img src="assets/scene.webp" alt="由山景照片生成的 3D 高斯场景" width="800" height="450">
+            <figcaption>
+              <svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>
+              由单张照片重建
+            </figcaption>
+          </figure>
+          <div class="stage-callout">
+            <span class="callout-dot" aria-hidden="true"></span>
+            双击进入回忆
+          </div>
+        </div>
+      </div>
+
+      <div class="capability-strip" aria-label="核心能力">
+        <div class="capability">
+          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+          <div><strong>3D 高斯场景</strong><span>随视角变化的立体回忆</span></div>
+        </div>
+        <div class="capability">
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+          <div><strong>手机本机生成</strong><span>准备模型后离线处理照片</span></div>
+        </div>
+        <div class="capability">
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>
+          <div><strong>离线回忆库</strong><span>断网也能重新打开场景</span></div>
+        </div>
+        <div class="capability">
+          <svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>
+          <div><strong>单目空间与 AR</strong><span>不依赖 Google Play AR 服务</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section film-section" id="film">
+      <div class="film-layout">
+        <div class="film-copy">
+          <p class="section-kicker">15 秒看懂</p>
+          <h2>不是会动的照片，<br>而是可以换角度的空间。</h2>
+          <p>照片先由 SHARP 重建为 3D 高斯，再经过地面摆正与移动端预算整理，成为手机可以实时观看的场景。</p>
+          <div class="film-specs" aria-label="生成过程">
+            <span>SHARP 重建</span>
+            <span>地面摆正</span>
+            <span>SPZ 场景</span>
+            <span>GLES 实时渲染</span>
+          </div>
+        </div>
+        <div class="film-player">
+          <video controls playsinline preload="metadata" poster="assets/demo-poster.jpg" aria-label="回忆定格 15 秒产品演示">
+            <source src="assets/demo.mp4" type="video/mp4">
+            你的浏览器不支持 HTML 视频播放。
+          </video>
+          <div class="film-caption">
+            <span>产品演示</span>
+            <span>00:15</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section privacy-section" id="privacy">
+      <div class="privacy-layout">
+        <div class="device-display">
+          <div class="phone-shell settings-phone">
+            <img src="assets/settings.png" alt="回忆定格设置页，包含手机生成、电脑生成、生成画质和空间与连接选项" width="1080" height="2400" loading="lazy">
+          </div>
+          <div class="device-label">
+            <span class="label-mark" aria-hidden="true"></span>
+            默认：手机生成
+          </div>
+        </div>
+
+        <div class="privacy-copy">
+          <p class="section-kicker">照片留给自己</p>
+          <h2>只有你明确选择“电脑生成”，照片才离开手机。</h2>
+          <p class="privacy-lead">模型准备完成后，单张照片与全景关键帧都在本机处理。回忆库、任务进度和已生成场景保存在手机中，不依赖云端账户。</p>
+
+          <div class="generation-switch" aria-label="两种生成方式">
+            <div class="generation-option is-selected">
+              <span>手机生成</span>
+              <strong>本机处理 · 默认</strong>
+            </div>
+            <div class="generation-option">
+              <span>电脑生成</span>
+              <strong>同一 Wi-Fi · 手动连接</strong>
+            </div>
+          </div>
+
+          <ul class="privacy-points">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>断点续传与 SHA-256 校验</strong>，模型下载完成后无需联网。</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>2.81 GB 权重不随 APK 分发</strong>，首次使用时会清晰提示下载。</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>电脑模式完全手动</strong>，只有连接你填写的局域网服务后才会上传。</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section modes-section" id="modes">
+      <div class="modes-layout">
+        <div class="modes-copy">
+          <p class="section-kicker">三种观看方式</p>
+          <h2>先环绕，再沉浸，<br>最后放回眼前。</h2>
+          <p>同一段回忆，可以在独立 3D 预览里自由查看，也可以进入跟随手机姿态的回忆模式，或切到单目空间寻找可放置的平面。</p>
+          <p class="modes-footnote">单张照片只包含一个观察方向，未拍摄到的背面可能缺失；地面与尺寸为模型估计，可在应用内重新标定。</p>
+        </div>
+
+        <div class="mode-demo">
+          <div class="mode-tabs" role="tablist" aria-label="切换观看方式">
+            <button type="button" role="tab" id="tab-preview" aria-selected="true" aria-controls="panel-preview" tabindex="0">3D 预览</button>
+            <button type="button" role="tab" id="tab-ar" aria-selected="false" aria-controls="panel-ar" tabindex="-1">AR 空间</button>
+            <button type="button" role="tab" id="tab-library" aria-selected="false" aria-controls="panel-library" tabindex="-1">回忆库</button>
+          </div>
+
+          <div class="mode-stage" id="mode-stage">
+            <div class="mode-ring" aria-hidden="true"></div>
+            <div class="phone-shell mode-phone">
+              <img class="mode-image is-active" id="panel-preview" src="assets/home-light.png" alt="3D 预览界面" width="1080" height="2400" role="tabpanel" aria-labelledby="tab-preview">
+              <img class="mode-image" id="panel-ar" src="assets/ar-space.png" alt="单目 AR 空间界面，提示左右轻移手机建立视差" width="1080" height="2400" role="tabpanel" aria-labelledby="tab-ar" hidden>
+              <img class="mode-image" id="panel-library" src="assets/library-dark.png" alt="深色模式下的离线回忆库，保存着四段回忆" width="1080" height="2400" role="tabpanel" aria-labelledby="tab-library" hidden>
+            </div>
+          </div>
+
+          <div class="mode-description" aria-live="polite">
+            <div>
+              <span class="mode-label" id="mode-label">3D 预览</span>
+              <p id="mode-copy">单指环绕，双指平移、缩放和扭转。双击进入跟随手机姿态的沉浸回忆。</p>
+            </div>
+            <svg class="icon mode-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="download-section" id="download">
+      <div class="download-layout">
+        <div class="download-copy">
+          <div class="download-brand">
+            <img src="assets/app-icon.png" width="72" height="72" alt="">
+            <div>
+              <span>回忆定格</span>
+              <small>Memory Freeze for Android</small>
+            </div>
+          </div>
+          <h2>把下一张照片，<br>变成可以重访的空间。</h2>
+          <p>Android 8.0 及以上、64 位 ARM 设备。阅读下方说明后即可下载安装。</p>
+          <ul class="download-notes">
+            <li>首次手机生成需要约 2.81 GB 模型下载和数 GB 可用内存。</li>
+            <li>模型权重不在 APK 内，由应用从 Apple 官方地址下载并校验。</li>
+            <li>当前为研究原型，仅用于个人体验与学术研究，请遵守模型许可。</li>
+          </ul>
+        </div>
+
+        <div class="download-tool">
+          <div class="tool-heading">
+            <div>
+              <span class="tool-kicker">Android 抢先版</span>
+              <h3>版本 1.1.0 · b23</h3>
+            </div>
+            <span class="tool-badge">arm64-v8a</span>
+          </div>
+
+          <a class="button button-download" href="https://github.com/lzy3090Ti/memory-freeze/releases/download/v1.1.0-b23/memory-freeze-1.1.0-b23-android-arm64.apk">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+            <span>下载 Android APK</span>
+            <small>约 48 MB</small>
+          </a>
+          <a class="button button-release" href="https://github.com/lzy3090Ti/memory-freeze/releases/tag/v1.1.0-b23">
+            查看 GitHub 发行页
+          </a>
+
+          <dl class="tool-specs">
+            <div><dt>系统</dt><dd>Android 8.0+</dd></div>
+            <div><dt>架构</dt><dd>arm64-v8a</dd></div>
+            <div><dt>图形</dt><dd>OpenGL ES 3.0</dd></div>
+          </dl>
+
+          <details class="checksum">
+            <summary>SHA-256 校验值</summary>
+            <code>38912c0065da4c9d1d68e6682966508c2f90ef353fba66e8fa1ed578755d21bf</code>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <img src="assets/app-icon.png" width="40" height="40" alt="">
+      <span>回忆定格</span>
+    </div>
+    <p>把值得珍藏的此刻，留在可以重访的空间里。</p>
+    <nav aria-label="页脚链接">
+      <a href="#top">回到顶部</a>
+      <a href="https://github.com/lzy3090Ti/memory-freeze/releases">发行版本</a>
+      <a href="https://github.com/lzy3090Ti">GitHub</a>
+    </nav>
+    <small>© <span id="year">2026</span> 回忆定格 · 应用源码未公开，本仓库仅用于项目展示与 APK 发行。</small>
+  </footer>
+</body>
+</html>
